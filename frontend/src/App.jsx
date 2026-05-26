@@ -1,7 +1,7 @@
 // Frontend Dashboard for Climate Risk Calculator
 import { useState, useEffect } from "react";
 
-const API = "/api";
+const API = "http://127.0.0.1:8000/api";
 
 // ── Professional colour palette ──────────────────────────────────────────────
 // Slate-based neutrals + three muted semantic colours (no bright orange/green/purple)
@@ -993,10 +993,9 @@ function SummaryTab({ currentData, futureResult, adaptProjects, currentRiskIndex
 
   function ScoreChip({ score, level }) {
     if (score == null) return <span style={{ fontSize: 11, color: C.textMuted }}>—</span>;
-    const ls = LEVEL_STYLE[level || levelFromScore(score)];
     return (
       <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-        <span style={{ fontSize: 22, fontWeight: 800, color: ls.color, lineHeight: 1 }}>{score.toFixed(3)}</span>
+        <span style={{ fontSize: 22, fontWeight: 800, color: "white", lineHeight: 1 }}>{score.toFixed(3)}</span>
         <LevelBadge level={level || levelFromScore(score)} />
       </div>
     );
@@ -1160,6 +1159,26 @@ function SummaryTab({ currentData, futureResult, adaptProjects, currentRiskIndex
           </div>
         );
       })()}
+
+      {/* ── Adaptation projects comparison ── */}
+      {hasProjects && (
+        <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, overflow: "hidden", marginBottom: 22 }}>
+          <div style={{ background: C.navy, padding: "12px 18px" }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "white", textTransform: "uppercase", letterSpacing: "0.07em" }}>Adaptation Projects Comparison</span>
+            <span style={{ fontSize: 11, color: "#6A8AAA", marginLeft: 10 }}>{adaptProjects.length} project{adaptProjects.length > 1 ? "s" : ""} saved</span>
+          </div>
+          <div style={{ padding: "16px 18px" }}>
+            <ProjectCompare
+              projects={adaptProjects}
+              currentRiskIndex={futureScore ?? currentRiskIndex}
+              baselineLabel={hasFutureRisk ? `Future Baseline (${futureScore != null ? futureScore.toFixed(3) : ""})` : "Current Baseline"}
+            />
+            {adaptProjects.map((p, i) => (
+              <ProjectCard key={i} project={p} baselineRiskIndex={futureScore ?? currentRiskIndex} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ── Per-stage detail cards ── */}
       {(() => {
