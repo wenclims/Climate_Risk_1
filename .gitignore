@@ -10,4 +10,4 @@ frontend/.env.local
 
 # Environment
 .env
-.env.local
+.env.localapi/__pycache__/ 
